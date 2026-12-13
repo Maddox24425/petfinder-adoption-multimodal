@@ -100,7 +100,7 @@ Raw Pet Profile (Tabular + Optional Photo + Shelter Description)
    - **Functional API:** Multi-input 3-branch Wide-and-Deep multimodal network (`src/models/multimodal.py`).
    - **Subclassing API:** `@register_keras_serializable` `MCDropout`, mask-aware `AdditiveAttention`, monotonic `CoralOrdinalHead`, `EngineeredPetFeatures`, `EnsureNonEmptyTokens`, and streaming `OrdinalPearson` metric (`src/models/layers.py`).
 5. **Fast CPU Serving for 40-Pass MC Dropout:** Calling `model(x, training=False)` keeps `BatchNormalization` frozen on single-sample API requests while `MCDropout` remains stochastic. `PetAdoptionPredictor` slices the loaded `.keras` graph at `fused_embedding`, runs the heavy `EfficientNetV2S` + `BiLSTM` encoders **once**, and tiles the embedding across 40 vectorized fusion-head passes in a single batch matmul.
-6. **Iterative Tuning Documented Transparently:** See [outputs/EXPERIMENT_LOG.md](outputs/EXPERIMENT_LOG.md) for every experiment round (including what underfit and how we fixed it).
+6. **Iterative Tuning Documented Transparently:** See [outputs/EXPERIMENT_LOG.md](outputs/EXPERIMENT_LOG.md) and the full executed Colab L4 notebook ([notebooks/colab_train.ipynb](notebooks/colab_train.ipynb)) for every experiment round (including what underfit and how we fixed it).
 
 ---
 
@@ -125,7 +125,7 @@ Raw Pet Profile (Tabular + Optional Photo + Shelter Description)
 │   ├── training/                    # QWK/CORAL/MC metrics, LightGBM ref, trainer, Hyperband, plots
 │   ├── inference/                   # Vectorized MC Dropout predictor + pure-NumPy Grad-CAM
 │   └── api/                         # Production FastAPI ML microservice (/api/v1/* + MySQL/SQLite history)
-├── notebooks/colab_train.ipynb      # Thin Colab GPU training orchestration notebook
+├── notebooks/colab_train.ipynb      # Executed 29-cell Colab L4 training, Hyperband & ablation notebook
 ├── outputs/                         # Experiment log, ablation table, JSON metrics, 12 plots
 ├── tests/                           # Pipeline smoke + FastAPI microservice test suite (10 tests)
 ├── Dockerfile                       # Lean Python 3.12-slim ML serving container (requirements-serving.txt)
