@@ -1,0 +1,41 @@
+{
+  "train": {
+    "rows": 10523,
+    "fraction": 0.7019,
+    "unique_rescuers": 3891,
+    "has_image_rate": 0.9768,
+    "target_distribution": {
+      "0": 287,
+      "1": 2164,
+      "2": 2830,
+      "3": 2303,
+      "4": 2939
+    }
+  },
+  "val": {
+    "rows": 2235,
+    "fraction": 0.1491,
+    "unique_rescuers": 853,
+    "has_image_rate": 0.9767,
+    "target_distribution": {
+      "0": 61,
+      "1": 464,
+      "2": 603,
+      "3": 478,
+      "4": 629
+    }
+  },
+  "test": {
+    "rows": 2235,
+    "fraction": 0.1491,
+    "unique_rescuers": 851,
+    "has_image_rate": 0.9799,
+    "target_distribution": {
+      "0": 62,
+      "1": 462,
+      "2": 604,
+      "3": 478,
+      "4": 629
+    }
+  }
+}

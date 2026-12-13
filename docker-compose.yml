@@ -1,0 +1,66 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: petfinder-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root_dev_pass}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-petfinder}
+      MYSQL_USER: ${MYSQL_USER:-petfinder_user}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-petfinder_pass}
+    ports:
+      - "${MYSQL_PORT:-3306}:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${MYSQL_ROOT_PASSWORD:-root_dev_pass}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  ml-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: petfinder-ml-service
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    ports:
+      - "${ML_SERVICE_PORT:-8000}:8000"
+    environment:
+      MODEL_PATH: /app/artifacts/multimodal_best.keras
+      CALIBRATION_PATH: /app/artifacts/calibration.json
+      LOOKUP_PATH: /app/artifacts/lookups.json
+      MODEL_DOWNLOAD_URL: ${MODEL_DOWNLOAD_URL:-}
+      CALIBRATION_DOWNLOAD_URL: ${CALIBRATION_DOWNLOAD_URL:-}
+      LOOKUPS_DOWNLOAD_URL: ${LOOKUPS_DOWNLOAD_URL:-}
+      MODEL_SHA256: ${MODEL_SHA256:-}
+      CORS_ORIGINS: ${CORS_ORIGINS:-*}
+      MAX_IMAGE_MB: ${MAX_IMAGE_MB:-10}
+      HISTORY_BACKEND: ${HISTORY_BACKEND:-auto}
+      MYSQL_HOST: mysql
+      MYSQL_PORT: 3306
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-petfinder}
+      MYSQL_USER: ${MYSQL_USER:-petfinder_user}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-petfinder_pass}
+    volumes:
+      - ./artifacts:/app/artifacts
+      - ml_history:/app/data
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    container_name: petfinder-frontend
+    restart: unless-stopped
+    depends_on:
+      ml-service:
+        condition: service_healthy
+    ports:
+      - "${FRONTEND_PORT:-3000}:80"
+
+volumes:
+  mysql_data:
+  ml_history:

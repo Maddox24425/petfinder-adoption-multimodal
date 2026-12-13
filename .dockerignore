@@ -1,0 +1,20 @@
+# Never send large local datasets, venvs, or model weights into Docker build context
+.git/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+data/
+artifacts/
+checkpoints/
+tuner_dir/
+notebooks/
+tests/
+outputs/test_predictions.npz
+.env
+*.zip
+*.keras
+*.tfrecord
+*.parquet
+*.db

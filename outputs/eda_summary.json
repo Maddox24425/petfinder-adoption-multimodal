@@ -1,0 +1,26 @@
+{
+  "total_rows": 14993,
+  "unique_rescuers": 5595,
+  "species_counts": {
+    "1": 8132,
+    "2": 6861
+  },
+  "has_image_counts": {
+    "0": 341,
+    "1": 14652
+  },
+  "age_median_months": 3.0,
+  "fee_zero_rate": 0.8446,
+  "description_word_count": {
+    "median": 44.0,
+    "p90": 135.0,
+    "max": 1257
+  },
+  "target_distribution": {
+    "0": 410,
+    "1": 3090,
+    "2": 4037,
+    "3": 3259,
+    "4": 4197
+  }
+}

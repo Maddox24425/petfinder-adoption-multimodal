@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PetFinder Multimodal · Adoption Speed Predictor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">PF</div>
+        <div>
+          <h1>PetFinder Multimodal Studio</h1>
+          <p class="subtitle">Tabular + EfficientNetV2S + GloVe BiLSTM &amp; TF-IDF · CORAL Ordinal + 40-Pass MC Dropout</p>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <a class="docs-link" href="/docs" target="_blank" rel="noopener">API Docs ↗</a>
+        <div class="status-chip" id="healthChip">Connecting to ML service…</div>
+      </div>
+    </div>
+
+    <nav class="tab-bar" role="tablist" aria-label="Workspace views">
+      <button type="button" class="tab-btn active" data-tab="predictor" role="tab" aria-selected="true">
+        Live Predictor
+      </button>
+      <button type="button" class="tab-btn" data-tab="insights" role="tab" aria-selected="false">
+        Model &amp; Evaluation
+      </button>
+      <button type="button" class="tab-btn" data-tab="history" role="tab" aria-selected="false">
+        Prediction History <span class="tab-count" id="historyCountBadge">0</span>
+      </button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- TAB 1: LIVE PREDICTOR STUDIO -->
+    <section id="tab-predictor" class="tab-panel active">
+      <div class="samples-strip card">
+        <div class="samples-head">
+          <div>
+            <h2>Try Real Held-Out Test Profiles</h2>
+            <p class="muted small">Unseen rescuers from the held-out test split. One click loads attributes, description, and photo for instant Grad-CAM + MC Dropout inference.</p>
+          </div>
+          <label class="checkbox-row compact">
+            <input type="checkbox" id="autoRunSample" checked />
+            Auto-run on click
+          </label>
+        </div>
+        <div class="sample-cards" id="sampleCards">
+          <div class="muted small">Loading sample pets…</div>
+        </div>
+      </div>
+
+      <div class="workspace-grid">
+        <section class="card form-card">
+          <div class="card-header">
+            <div>
+              <h2>Pet Profile Input</h2>
+              <p class="muted small">Adjust structured attributes, shelter copy, or photo to compare multimodal effects.</p>
+            </div>
+            <button type="button" class="btn-ghost" id="resetFormBtn">Reset</button>
+          </div>
+
+          <form id="predictForm">
+            <fieldset class="form-section">
+              <legend>Identity &amp; Breed</legend>
+              <div class="grid-3">
+                <label>
+                  Species
+                  <select name="Type" id="speciesSelect">
+                    <option value="1">Dog</option>
+                    <option value="2">Cat</option>
+                  </select>
+                </label>
+                <label>
+                  Age (months)
+                  <input type="number" name="Age" value="4" min="0" max="300" required />
+                </label>
+                <label>
+                  Gender
+                  <select name="Gender">
+                    <option value="1">Male</option>
+                    <option value="2">Female</option>
+                    <option value="3">Mixed Group</option>
+                  </select>
+                </label>
+              </div>
+              <div class="grid-2">
+                <label>
+                  Primary Breed
+                  <select name="Breed1" id="breed1Select"></select>
+                </label>
+                <label>
+                  Secondary Breed
+                  <select name="Breed2" id="breed2Select"></select>
+                </label>
+              </div>
+            </fieldset>
+
+            <fieldset class="form-section">
+              <legend>Appearance &amp; Medical Status</legend>
+              <div class="grid-3">
+                <label>
+                  Primary Color
+                  <select name="Color1" id="color1Select"></select>
+                </label>
+                <label>
+                  Secondary Color
+                  <select name="Color2" id="color2Select"></select>
+                </label>
+                <label>
+                  State
+                  <select name="State" id="stateSelect"></select>
+                </label>
+              </div>
+              <div class="grid-3">
+                <label>
+                  Maturity Size
+                  <select name="MaturitySize">
+                    <option value="1">Small</option>
+                    <option value="2" selected>Medium</option>
+                    <option value="3">Large</option>
+                    <option value="4">Extra Large</option>
+                  </select>
+                </label>
+                <label>
+                  Fur Length
+                  <select name="FurLength">
+                    <option value="1" selected>Short</option>
+                    <option value="2">Medium</option>
+                    <option value="3">Long</option>
+                  </select>
+                </label>
+                <label>
+                  Health Condition
+                  <select name="Health">
+                    <option value="1" selected>Healthy</option>
+                    <option value="2">Minor Injury</option>
+                    <option value="3">Serious Injury</option>
+                  </select>
+                </label>
+              </div>
+              <div class="grid-3">
+                <label>
+                  Vaccinated
+                  <select name="Vaccinated">
+                    <option value="1">Yes</option>
+                    <option value="2" selected>No</option>
+                    <option value="3">Not Sure</option>
+                  </select>
+                </label>
+                <label>
+                  Dewormed
+                  <select name="Dewormed">
+                    <option value="1">Yes</option>
+                    <option value="2" selected>No</option>
+                    <option value="3">Not Sure</option>
+                  </select>
+                </label>
+                <label>
+                  Sterilized
+                  <select name="Sterilized">
+                    <option value="1">Yes</option>
+                    <option value="2" selected>No</option>
+                    <option value="3">Not Sure</option>
+                  </select>
+                </label>
+              </div>
+            </fieldset>
+
+            <fieldset class="form-section">
+              <legend>Listing Details &amp; Shelter Description</legend>
+              <div class="grid-3">
+                <label>
+                  Adoption Fee (MYR)
+                  <input type="number" name="Fee" value="0" min="0" max="10000" />
+                </label>
+                <label>
+                  Quantity
+                  <input type="number" name="Quantity" value="1" min="1" max="50" />
+                </label>
+                <label>
+                  Photos Listed
+                  <input type="number" name="PhotoAmt" value="1" min="0" max="50" />
+                </label>
+              </div>
+              <label class="full-width">
+                <span class="label-row">
+                  <span>Shelter Description</span>
+                  <span class="muted small" id="descCount">0 words</span>
+                </span>
+                <textarea name="Description" id="descriptionInput" rows="4" placeholder="Describe temperament, vaccination status, rescue story, or compatibility with kids/pets…"></textarea>
+              </label>
+            </fieldset>
+
+            <div class="upload-box" id="dropZone">
+              <input type="file" name="image" id="imageInput" accept="image/*" />
+              <div id="uploadPrompt" class="upload-prompt">
+                <strong>Pet Photo (Optional)</strong>
+                <span>Drag &amp; drop a JPEG/PNG here or click to browse. Leave blank to test <code>has_image = 0</code> vision masking.</span>
+              </div>
+              <div id="previewWrap" class="preview-wrap hidden">
+                <img id="previewImg" alt="Selected pet preview" />
+                <div class="preview-meta">
+                  <strong id="previewName">photo.jpg</strong>
+                  <span class="muted small" id="previewHint">Vision branch active + Grad-CAM ready</span>
+                  <button type="button" class="btn-ghost danger" id="clearPhoto">Remove Photo</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-footer">
+              <label class="checkbox-row">
+                <input type="checkbox" name="include_gradcam" id="gradcamToggle" checked />
+                Compute Grad-CAM visual heatmap
+              </label>
+              <button type="submit" class="btn-primary" id="submitBtn">Predict Adoption Speed</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="results-col">
+          <div class="card empty-state" id="emptyState">
+            <span class="eyebrow">Ready for Inference</span>
+            <h2>Multimodal Prediction Output</h2>
+            <p class="muted">
+              Click any real Held-Out Test profile above or fill in the form on the left. The microservice runs all three branches once and vectorizes 40 stochastic MC Dropout passes through the CORAL ordinal fusion head.
+            </p>
+            <div class="branch-pills">
+              <div class="branch-pill">
+                <strong>Tabular Branch</strong>
+                <span>In-graph Normalization, Discretization, StringLookup, Hashing &amp; Engineered features</span>
+              </div>
+              <div class="branch-pill">
+                <strong>Vision Branch</strong>
+                <span>EfficientNetV2S (Stage-2 fine-tuned) + <code>has_image</code> gating + Grad-CAM</span>
+              </div>
+              <div class="branch-pill">
+                <strong>Text Branch</strong>
+                <span>Pretrained GloVe 100d BiLSTM + Mask-Aware Attention + Bigram TF-IDF</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card error-card hidden" id="errorBox" role="alert"></div>
+
+          <div id="resultStack" class="hidden">
+            <div class="card verdict-card">
+              <div class="result-top">
+                <div>
+                  <span class="eyebrow">Predicted Adoption Speed</span>
+                  <div class="tier-headline">
+                    <span class="tier-badge" id="tierBadge">Tier 2</span>
+                    <span class="tier-label" id="tierLabel">8-30 Days</span>
+                  </div>
+                  <div class="sample-truth hidden" id="sampleTruthBadge"></div>
+                </div>
+                <div class="latency-tag" id="latencyTag">0 ms</div>
+              </div>
+
+              <!-- Visual 0-4 Ordinal Score & 95% MC Confidence Interval Bar -->
+              <div class="ordinal-gauge">
+                <div class="gauge-header">
+                  <span>Expected Ordinal Score &amp; 95% MC Confidence Interval</span>
+                  <strong id="expectedScoreText">—</strong>
+                </div>
+                <div class="gauge-track" id="gaugeTrack">
+                  <div class="gauge-ci" id="gaugeCi"></div>
+                  <div class="gauge-dot" id="gaugeDot"></div>
+                </div>
+                <div class="gauge-ticks">
+                  <span>0 · Same Day</span>
+                  <span>1 · 1–7d</span>
+                  <span>2 · 8–30d</span>
+                  <span>3 · 31–90d</span>
+                  <span>4 · &gt;100d</span>
+                </div>
+              </div>
+
+              <div class="metrics-strip">
+                <div class="metric-box">
+                  <span class="metric-label">Predictive Entropy H(p)</span>
+                  <strong id="entropyVal">—</strong>
+                  <span class="metric-sub" id="entropyThresholdSub">Cutoff —</span>
+                </div>
+                <div class="metric-box">
+                  <span class="metric-label">Epistemic Uncertainty (MI)</span>
+                  <strong id="epistemicMi">—</strong>
+                  <span class="metric-sub">40-pass BALD spread</span>
+                </div>
+                <div class="metric-box">
+                  <span class="metric-label">MC Score Std</span>
+                  <strong id="scoreStd">—</strong>
+                  <span class="metric-sub" id="ciRangeText">CI [—, —]</span>
+                </div>
+              </div>
+
+              <div class="review-banner" id="reviewBanner"></div>
+
+              <h3>Calibrated Class Probabilities</h3>
+              <div class="prob-bars" id="probBars"></div>
+            </div>
+
+            <div class="card" id="gradcamCard">
+              <div class="card-header">
+                <div>
+                  <h2>Grad-CAM Visual Attribution</h2>
+                  <p class="muted small" id="gradcamNote">EfficientNetV2S <code>top_activation</code> regions influencing the predicted tier.</p>
+                </div>
+                <div class="cam-mode-switch hidden" id="camModeSwitch">
+                  <button type="button" class="mini-btn active" data-cam-mode="side">Side-by-Side</button>
+                  <button type="button" class="mini-btn" data-cam-mode="blend">Opacity Blend</button>
+                </div>
+              </div>
+
+              <div class="cam-grid hidden" id="camSideGrid">
+                <figure>
+                  <img id="camOriginal" alt="Original uploaded pet photo" />
+                  <figcaption>Original Photo</figcaption>
+                </figure>
+                <figure>
+                  <img id="camOverlay" alt="Grad-CAM heatmap overlay" />
+                  <figcaption>Grad-CAM Overlay (42%)</figcaption>
+                </figure>
+              </div>
+
+              <div class="cam-blend-wrap hidden" id="camBlendWrap">
+                <div class="cam-blend-stage">
+                  <img id="camBlendBase" alt="Original pet photo base" />
+                  <img id="camBlendHeat" alt="Grad-CAM heatmap layer" />
+                </div>
+                <label class="slider-row">
+                  <span>Heatmap Opacity</span>
+                  <input type="range" id="camOpacitySlider" min="0" max="85" value="45" />
+                  <strong id="camOpacityVal">45%</strong>
+                </label>
+              </div>
+
+              <div class="no-image-box hidden" id="noImageMsg">
+                <strong>Vision Branch Masked (<code>has_image = 0</code>)</strong>
+                <p class="muted small">No photo was provided (or Grad-CAM was unchecked). The CNN projection was zero-gated cleanly while Tabular + Text branches produced the ordinal prediction.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- TAB 2: MODEL & EVALUATION INSIGHTS -->
+    <section id="tab-insights" class="tab-panel">
+      <div class="kpi-grid" id="insightsKpis">
+        <div class="card kpi-card">
+          <span class="eyebrow">Held-Out Test QWK</span>
+          <strong class="kpi-value" id="kpiTestQwk">0.4066</strong>
+          <span class="muted small">851 unseen rescuers · zero leakage</span>
+        </div>
+        <div class="card kpi-card">
+          <span class="eyebrow">Multimodal Lift</span>
+          <strong class="kpi-value accent-teal" id="kpiLift">+0.0483</strong>
+          <span class="muted small">+13.5% relative over LightGBM ref</span>
+        </div>
+        <div class="card kpi-card">
+          <span class="eyebrow">Selective Prediction (85%)</span>
+          <strong class="kpi-value" id="kpiSelective">0.4165 vs 0.0109</strong>
+          <span class="muted small">Confident 85% vs Flagged 15% QWK</span>
+        </div>
+        <div class="card kpi-card">
+          <span class="eyebrow">CORAL Cumulative ROC AUC</span>
+          <strong class="kpi-value" id="kpiRocAuc">0.686</strong>
+          <span class="muted small">Mean across y ≥ 1..4 (OvR Macro 0.627)</span>
+        </div>
+      </div>
+
+      <div class="insights-split">
+        <div class="card">
+          <div class="card-header">
+            <h2>Same-Split 4-Way Ablation &amp; Benchmark</h2>
+            <span class="muted small">RescuerID-grouped 70 / 15 / 15 split</span>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table" id="ablationTable">
+              <thead>
+                <tr>
+                  <th>Model</th>
+                  <th>Val QWK</th>
+                  <th>Test QWK</th>
+                  <th>Test Macro-F1</th>
+                  <th>Test Acc</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Serving Architecture &amp; Calibration</h2>
+          </div>
+          <dl class="spec-list" id="modelSpecs"></dl>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>Evaluation &amp; Diagnostic Plots</h2>
+            <p class="muted small">Generated directly from the saved production model on untouched Held-Out Test profiles. Click any chart to zoom.</p>
+          </div>
+        </div>
+        <div class="plots-grid" id="plotsGrid"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: PREDICTION HISTORY -->
+    <section id="tab-history" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>Recent Inference History</h2>
+            <p class="muted small">Persisted via <code id="historyBackendLabel">sqlite</code>. Compare predictions with vs. without photos or across profile edits.</p>
+          </div>
+          <div class="header-actions">
+            <button type="button" class="btn-ghost" id="refreshHistoryBtn">Refresh</button>
+            <button type="button" class="btn-ghost danger" id="clearHistoryBtn">Clear History</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table" id="historyTable">
+            <thead>
+              <tr>
+                <th>Time (UTC)</th>
+                <th>Pet Profile</th>
+                <th>Photo</th>
+                <th>Predicted Tier</th>
+                <th>Score</th>
+                <th>Entropy</th>
+                <th>Review Status</th>
+                <th>Latency</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td colspan="8" class="muted center">No predictions recorded yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Plot Lightbox Modal -->
+  <div class="lightbox hidden" id="plotLightbox" role="dialog" aria-modal="true" aria-label="Chart zoom view">
+    <div class="lightbox-card">
+      <div class="lightbox-bar">
+        <strong id="lightboxTitle">Chart</strong>
+        <button type="button" class="btn-ghost" id="closeLightbox">Close ✕</button>
+      </div>
+      <img id="lightboxImg" alt="Zoomed evaluation plot" />
+    </div>
+  </div>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>
