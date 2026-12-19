@@ -12,7 +12,7 @@ const state = {
   lookups: { breeds: [], colors: [], states: [] },
   samples: [],
   activeSample: null,
-  selectedFile: null,
+  selectedFiles: [],
   previewUrl: null,
   camMode: "side",
   modelInfoLoaded: false,
@@ -58,23 +58,24 @@ function updateDescCounter() {
   el("descCount").textContent = `${words} word${words === 1 ? "" : "s"}`;
 }
 
-function setSelectedPhoto(file, hintText = "Vision branch active + Grad-CAM ready") {
-  state.selectedFile = file;
+function setSelectedPhotos(files, hintText = "Vision branch active + deterministic Grad-CAM ready") {
+  const list = Array.isArray(files) ? files.filter(Boolean).slice(0, 3) : files ? [files] : [];
+  state.selectedFiles = list;
   if (state.previewUrl) {
     URL.revokeObjectURL(state.previewUrl);
     state.previewUrl = null;
   }
 
-  if (!file) {
+  if (!list.length) {
     el("imageInput").value = "";
     el("previewWrap").classList.add("hidden");
     el("uploadPrompt").classList.remove("hidden");
     return;
   }
 
-  state.previewUrl = URL.createObjectURL(file);
+  state.previewUrl = URL.createObjectURL(list[0]);
   el("previewImg").src = state.previewUrl;
-  el("previewName").textContent = file.name;
+  el("previewName").textContent = list.length === 1 ? list[0].name : `${list[0].name} (+${list.length - 1} more)`;
   el("previewHint").textContent = hintText;
   el("uploadPrompt").classList.add("hidden");
   el("previewWrap").classList.remove("hidden");
@@ -151,9 +152,9 @@ async function applySample(sample, cardEl) {
 
   try {
     const file = await api.fetchImageFile(sample.image_url, `${sample.id}.jpg`);
-    setSelectedPhoto(file, `Held-out test photo (${sample.pet_id}) · Vision + Grad-CAM active`);
+    setSelectedPhotos([file], `Held-out test photo (${sample.pet_id}) · Vision + Grad-CAM active`);
   } catch (err) {
-    setSelectedPhoto(null);
+    setSelectedPhotos([]);
   }
 
   if (el("autoRunSample").checked) {
@@ -193,11 +194,11 @@ function renderPrediction(data) {
   el("gaugeCi").style.width = `${widthPct}%`;
   el("gaugeDot").style.left = `${toPct(score)}%`;
 
-  el("entropyVal").textContent = data.uncertainty.predictive_entropy.toFixed(3);
-  el("entropyThresholdSub").textContent = `Review cutoff: ${data.uncertainty.entropy_threshold.toFixed(2)}`;
+  el("entropyVal").textContent = data.uncertainty.predictive_entropy.toFixed(4);
+  el("entropyThresholdSub").textContent = `Review cutoff (${data.uncertainty.primary_metric || "entropy"}): ${Number(data.uncertainty.primary_threshold ?? data.uncertainty.entropy_threshold).toFixed(4)}`;
   el("epistemicMi").textContent = data.uncertainty.epistemic_mi.toFixed(4);
-  el("scoreStd").textContent = data.uncertainty.score_std.toFixed(3);
-  el("ciRangeText").textContent = `95% CI [${ciLow.toFixed(2)}, ${ciHigh.toFixed(2)}]`;
+  el("scoreStd").textContent = data.uncertainty.score_std.toFixed(4);
+  el("ciRangeText").textContent = `95% MC Epistemic CI [${ciLow.toFixed(2)}, ${ciHigh.toFixed(2)}]`;
 
   const banner = el("reviewBanner");
   banner.textContent = data.uncertainty.review_recommendation;
@@ -221,6 +222,10 @@ function renderPrediction(data) {
   // Grad-CAM section
   const hasCam = Boolean(data.has_image && data.gradcam_overlay_base64 && state.previewUrl);
   if (hasCam) {
+    const dirNote = data.gradcam_direction
+      ? `Deterministic ordinal Grad-CAM: regions pushing toward ${data.gradcam_direction} adoption (${data.photos_used || 1} photo${(data.photos_used || 1) > 1 ? "s" : ""} analyzed).`
+      : "Deterministic Grad-CAM attribution on primary profile photo.";
+    el("gradcamNote").textContent = dirNote;
     el("camOriginal").src = state.previewUrl;
     el("camOverlay").src = `data:image/png;base64,${data.gradcam_overlay_base64}`;
     el("camBlendBase").src = state.previewUrl;
@@ -234,6 +239,13 @@ function renderPrediction(data) {
     el("camModeSwitch").classList.add("hidden");
     el("camSideGrid").classList.add("hidden");
     el("camBlendWrap").classList.add("hidden");
+    if (data.has_image) {
+      el("noImageTitle").textContent = "Vision Branch Active — Grad-CAM Disabled";
+      el("noImageDesc").textContent = "Your photo(s) were analyzed by the CNN vision branch, while Grad-CAM heatmap generation was unchecked.";
+    } else {
+      el("noImageTitle").innerHTML = "Vision Branch Masked (<code>has_image = 0</code>)";
+      el("noImageDesc").textContent = "No photo was provided. The CNN projection was zero-gated cleanly while Tabular + Text branches produced the ordinal prediction.";
+    }
     el("noImageMsg").classList.remove("hidden");
   }
 }
@@ -250,8 +262,12 @@ async function runPrediction() {
     formData.set("include_gradcam", el("gradcamToggle").checked ? "true" : "false");
 
     formData.delete("image");
-    if (state.selectedFile) {
-      formData.append("image", state.selectedFile, state.selectedFile.name);
+    formData.delete("extra_images");
+    if (state.selectedFiles.length > 0) {
+      formData.append("image", state.selectedFiles[0], state.selectedFiles[0].name);
+      for (const extra of state.selectedFiles.slice(1, 3)) {
+        formData.append("extra_images", extra, extra.name);
+      }
     }
 
     const body = await api.predict(formData);
@@ -273,10 +289,22 @@ async function loadModelInsights() {
 
     const sp = info.selective_prediction || {};
     if (sp.full_test_qwk != null) el("kpiTestQwk").textContent = Number(sp.full_test_qwk).toFixed(4);
-    if (sp.confident_85_qwk != null && sp.flagged_15_qwk != null) {
-      el("kpiSelective").textContent = `${Number(sp.confident_85_qwk).toFixed(4)} vs ${Number(sp.flagged_15_qwk).toFixed(4)}`;
+    if (sp.confident_qwk != null && sp.flagged_qwk != null) {
+      el("kpiSelective").textContent = `${Number(sp.confident_qwk).toFixed(4)} vs ${Number(sp.flagged_qwk).toFixed(4)}`;
+      const cPct = sp.confident_fraction != null ? (Number(sp.confident_fraction) * 100).toFixed(1) : "85.0";
+      const fPct = (100 - Number(cPct)).toFixed(1);
+      const maeBit =
+        sp.confident_mae != null && sp.flagged_mae != null
+          ? ` · MAE ${Number(sp.confident_mae).toFixed(3)} vs ${Number(sp.flagged_mae).toFixed(3)}`
+          : "";
+      el("kpiSelectiveSub").textContent = `Confident ${cPct}% vs Flagged ${fPct}% QWK${maeBit}`;
     }
-    if (sp.coral_mean_roc_auc != null) el("kpiRocAuc").textContent = Number(sp.coral_mean_roc_auc).toFixed(3);
+    if (sp.coral_mean_roc_auc != null) {
+      el("kpiRocAuc").textContent = Number(sp.coral_mean_roc_auc).toFixed(3);
+      if (sp.ovr_macro_roc_auc != null) {
+        el("kpiRocSub").textContent = `Mean across y ≥ 1..4 (OvR Macro ${Number(sp.ovr_macro_roc_auc).toFixed(3)})`;
+      }
+    }
 
     const tbody = el("ablationTable").querySelector("tbody");
     tbody.innerHTML = "";
@@ -388,8 +416,8 @@ function wireEvents() {
   el("descriptionInput").addEventListener("input", updateDescCounter);
 
   el("imageInput").addEventListener("change", (e) => {
-    const file = e.target.files[0];
-    if (file) setSelectedPhoto(file);
+    const files = Array.from(e.target.files || []).filter((f) => f.type.startsWith("image/"));
+    if (files.length) setSelectedPhotos(files);
   });
 
   const dropZone = el("dropZone");
@@ -406,16 +434,16 @@ function wireEvents() {
     });
   });
   dropZone.addEventListener("drop", (e) => {
-    const file = e.dataTransfer?.files?.[0];
-    if (file && file.type.startsWith("image/")) {
-      setSelectedPhoto(file);
+    const files = Array.from(e.dataTransfer?.files || []).filter((f) => f.type.startsWith("image/"));
+    if (files.length) {
+      setSelectedPhotos(files);
     }
   });
 
   el("clearPhoto").addEventListener("click", (e) => {
     e.preventDefault();
     e.stopPropagation();
-    setSelectedPhoto(null);
+    setSelectedPhotos([]);
   });
 
   el("resetFormBtn").addEventListener("click", () => {
@@ -423,7 +451,7 @@ function wireEvents() {
     document.querySelectorAll(".sample-card").forEach((c) => c.classList.remove("active"));
     el("predictForm").reset();
     populateBreeds(el("speciesSelect").value);
-    setSelectedPhoto(null);
+    setSelectedPhotos([]);
     updateDescCounter();
   });
 
@@ -472,6 +500,7 @@ async function init() {
     populateBreeds(el("speciesSelect").value);
     fillSelect(el("color1Select"), lookups.colors, false);
     fillSelect(el("color2Select"), lookups.colors, true);
+    fillSelect(el("color3Select"), lookups.colors, true);
     fillSelect(el("stateSelect"), lookups.states, false);
     const selangor = lookups.states.find((s) => s.name === "Selangor");
     if (selangor) el("stateSelect").value = String(selangor.id);

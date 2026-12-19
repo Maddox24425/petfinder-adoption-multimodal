@@ -1,205 +1,326 @@
 {
   "run_name": "multimodal_smoke",
   "target_mode": "coral",
+  "loss_variant": "hybrid",
   "checkpoint": "/content/drive/MyDrive/PetFinder Adoption/artifacts/multimodal_smoke.keras",
   "unfrozen_backbone_layers": 8,
   "thresholds": [
-    2.1803,
-    2.3216,
-    2.4882,
-    2.4893
+    1.6136,
+    1.7316,
+    2.1357,
+    2.5337
   ],
   "calibration": {
     "mc_passes": 5,
     "low_confidence_quantile": 0.85,
-    "entropy_threshold": 1.56,
-    "epistemic_mi_threshold": 0.0061
+    "primary_uncertainty_metric": "score_std",
+    "primary_uncertainty_threshold": 0.3903,
+    "val_uncertainty_error_corrs": {
+      "entropy": -0.1506,
+      "score_std": 0.199,
+      "epistemic_mi": 0.1749
+    },
+    "entropy_threshold": 1.5624,
+    "score_std_threshold": 0.3903,
+    "epistemic_mi_threshold": 0.0319
   },
   "val": {
-    "qwk": 0.2323,
-    "macro_f1": 0.1824,
-    "accuracy": 0.2656,
+    "qwk": 0.22,
+    "macro_f1": 0.2244,
+    "accuracy": 0.2969,
+    "mae": 0.9844,
+    "rmse": 1.305,
     "confusion_matrix": [
       [
         0,
-        1,
+        0,
         0,
         0,
         0
       ],
       [
-        1,
+        4,
         3,
-        12,
-        0,
-        2
+        10,
+        3,
+        0
       ],
       [
-        3,
+        0,
         1,
         7,
-        0,
-        5
+        9,
+        0
       ],
       [
         1,
-        4,
-        4,
         0,
-        2
+        4,
+        8,
+        0
       ],
       [
-        0,
         1,
-        10,
-        0,
-        7
+        1,
+        8,
+        3,
+        1
       ]
     ],
-    "argmax_qwk": 0.0,
-    "mean_entropy": 1.5216,
-    "mean_epistemic_mi": 0.0032,
+    "ovr_macro_roc_auc": 0.576,
+    "coral_mean_roc_auc": 0.539,
+    "ovr_per_class_auc": [
+      0.65,
+      0.6295,
+      0.6229,
+      0.4014
+    ],
+    "coral_per_threshold_auc": [
+      0.692,
+      0.5235,
+      0.4014
+    ],
+    "confident_fraction": 0.8438,
+    "flagged_fraction": 0.1562,
+    "corr_uncertainty_abs_error": 0.199,
+    "confident_qwk": 0.1801,
+    "flagged_qwk": 0.2857,
+    "confident_mae": 0.9444,
+    "flagged_mae": 1.2,
+    "confident_rmse": 1.2693,
+    "flagged_rmse": 1.4832,
+    "confident_accuracy": 0.3148,
+    "flagged_accuracy": 0.2,
+    "pearson": 0.0743,
+    "mean_entropy": 1.5385,
+    "mean_epistemic_mi": 0.018,
+    "mean_score_std": 0.264,
     "risk_coverage": [
       {
         "coverage": 1.0,
         "n_samples": 64,
-        "qwk": 0.2323,
-        "accuracy": 0.2656,
-        "uncertainty_cutoff": 1.576
+        "qwk": 0.22,
+        "accuracy": 0.2969,
+        "mae": 0.9844,
+        "rmse": 1.305,
+        "score_mae": 0.9732,
+        "uncertainty_cutoff": 0.6192
       },
       {
         "coverage": 0.9062,
         "n_samples": 58,
-        "qwk": 0.2108,
-        "accuracy": 0.2931,
-        "uncertainty_cutoff": 1.5659
+        "qwk": 0.2139,
+        "accuracy": 0.3103,
+        "mae": 0.9483,
+        "rmse": 1.2663,
+        "score_mae": 0.9425,
+        "uncertainty_cutoff": 0.397
       },
       {
         "coverage": 0.8438,
         "n_samples": 54,
-        "qwk": 0.2553,
-        "accuracy": 0.2963,
-        "uncertainty_cutoff": 1.56
+        "qwk": 0.1801,
+        "accuracy": 0.3148,
+        "mae": 0.9444,
+        "rmse": 1.2693,
+        "score_mae": 0.9487,
+        "uncertainty_cutoff": 0.3855
       },
       {
         "coverage": 0.7969,
         "n_samples": 51,
-        "qwk": 0.2648,
+        "qwk": 0.1849,
         "accuracy": 0.2941,
-        "uncertainty_cutoff": 1.5561
+        "mae": 0.9608,
+        "rmse": 1.2757,
+        "score_mae": 0.9397,
+        "uncertainty_cutoff": 0.3651
       },
       {
         "coverage": 0.7031,
         "n_samples": 45,
-        "qwk": 0.231,
-        "accuracy": 0.2889,
-        "uncertainty_cutoff": 1.5414
+        "qwk": 0.1764,
+        "accuracy": 0.3111,
+        "mae": 0.9778,
+        "rmse": 1.3166,
+        "score_mae": 0.9555,
+        "uncertainty_cutoff": 0.3132
       },
       {
         "coverage": 0.5938,
         "n_samples": 38,
-        "qwk": 0.2875,
-        "accuracy": 0.3158,
-        "uncertainty_cutoff": 1.5346
+        "qwk": 0.1627,
+        "accuracy": 0.3684,
+        "mae": 0.9474,
+        "rmse": 1.3377,
+        "score_mae": 0.916,
+        "uncertainty_cutoff": 0.2851
+      },
+      {
+        "coverage": 0.5,
+        "n_samples": 32,
+        "qwk": 0.1665,
+        "accuracy": 0.3438,
+        "mae": 0.9375,
+        "rmse": 1.3229,
+        "score_mae": 0.8476,
+        "uncertainty_cutoff": 0.2484
       }
     ]
   },
   "history": {
-    "stage1_val_qwk": [
-      0.0791
+    "stage1_best_epoch": 1,
+    "stage1_best_val_ordinal_pearson": 0.0077,
+    "stage1_val_ordinal_pearson": [
+      0.0077
     ],
-    "stage2_val_qwk": [
-      0.0211
+    "stage2_val_ordinal_pearson": [
+      0.1476
     ]
   },
   "test": {
-    "qwk": 0.1501,
-    "macro_f1": 0.2239,
-    "accuracy": 0.3438,
+    "qwk": -0.0448,
+    "macro_f1": 0.1352,
+    "accuracy": 0.2344,
+    "mae": 1.1562,
+    "rmse": 1.479,
     "confusion_matrix": [
       [
         0,
-        1,
-        2,
         0,
-        1
-      ],
-      [
-        1,
-        3,
-        9,
-        0,
-        5
-      ],
-      [
-        1,
-        2,
-        9,
-        0,
-        5
-      ],
-      [
-        2,
-        3,
         2,
         0,
         0
       ],
       [
         0,
+        0,
+        5,
+        7,
+        0
+      ],
+      [
+        1,
+        0,
+        9,
+        11,
+        2
+      ],
+      [
+        1,
+        0,
         2,
         6,
-        0,
-        10
+        1
+      ],
+      [
+        2,
+        1,
+        3,
+        11,
+        0
       ]
     ],
-    "mean_entropy": 1.5212,
-    "mean_epistemic_mi": 0.0027,
-    "confident_fraction": 0.8594,
-    "confident_qwk": 0.1359,
-    "flagged_qwk": -0.0741,
+    "ovr_macro_roc_auc": 0.5602,
+    "coral_mean_roc_auc": 0.5863,
+    "ovr_per_class_auc": [
+      0.7339,
+      0.5032,
+      0.5684,
+      0.45,
+      0.5457
+    ],
+    "coral_per_threshold_auc": [
+      0.7339,
+      0.53,
+      0.5355,
+      0.5457
+    ],
+    "confident_fraction": 0.875,
+    "flagged_fraction": 0.125,
+    "corr_uncertainty_abs_error": 0.0888,
+    "confident_qwk": -0.0919,
+    "flagged_qwk": 0.3125,
+    "confident_mae": 1.1964,
+    "flagged_mae": 0.875,
+    "confident_rmse": 1.5178,
+    "flagged_rmse": 1.1726,
+    "confident_accuracy": 0.2143,
+    "flagged_accuracy": 0.375,
+    "pearson": -0.0088,
+    "mean_entropy": 1.5447,
+    "mean_epistemic_mi": 0.0156,
+    "mean_score_std": 0.2544,
     "risk_coverage": [
       {
         "coverage": 1.0,
         "n_samples": 64,
-        "qwk": 0.1501,
-        "accuracy": 0.3438,
-        "uncertainty_cutoff": 1.5759
+        "qwk": -0.0448,
+        "accuracy": 0.2344,
+        "mae": 1.1562,
+        "rmse": 1.479,
+        "score_mae": 0.9944,
+        "uncertainty_cutoff": 0.4791
       },
       {
         "coverage": 0.9062,
         "n_samples": 58,
-        "qwk": 0.1459,
-        "accuracy": 0.3621,
-        "uncertainty_cutoff": 1.5676
+        "qwk": -0.0729,
+        "accuracy": 0.2241,
+        "mae": 1.1724,
+        "rmse": 1.4971,
+        "score_mae": 0.9617,
+        "uncertainty_cutoff": 0.4013
       },
       {
         "coverage": 0.8438,
         "n_samples": 54,
-        "qwk": 0.1507,
-        "accuracy": 0.3704,
-        "uncertainty_cutoff": 1.5572
+        "qwk": -0.093,
+        "accuracy": 0.2037,
+        "mae": 1.2222,
+        "rmse": 1.5396,
+        "score_mae": 0.9913,
+        "uncertainty_cutoff": 0.3794
       },
       {
         "coverage": 0.7969,
         "n_samples": 51,
-        "qwk": 0.1831,
-        "accuracy": 0.3725,
-        "uncertainty_cutoff": 1.5507
+        "qwk": -0.1169,
+        "accuracy": 0.1765,
+        "mae": 1.2745,
+        "rmse": 1.578,
+        "score_mae": 1.0124,
+        "uncertainty_cutoff": 0.3366
       },
       {
         "coverage": 0.7031,
         "n_samples": 45,
-        "qwk": 0.1349,
-        "accuracy": 0.4,
-        "uncertainty_cutoff": 1.5461
+        "qwk": -0.1905,
+        "accuracy": 0.2,
+        "mae": 1.2667,
+        "rmse": 1.5986,
+        "score_mae": 0.9603,
+        "uncertainty_cutoff": 0.3085
       },
       {
         "coverage": 0.5938,
         "n_samples": 38,
-        "qwk": 0.1967,
-        "accuracy": 0.4211,
-        "uncertainty_cutoff": 1.5378
+        "qwk": -0.1266,
+        "accuracy": 0.1842,
+        "mae": 1.2368,
+        "rmse": 1.5304,
+        "score_mae": 0.9822,
+        "uncertainty_cutoff": 0.2728
+      },
+      {
+        "coverage": 0.5,
+        "n_samples": 32,
+        "qwk": -0.0882,
+        "accuracy": 0.1562,
+        "mae": 1.25,
+        "rmse": 1.5207,
+        "score_mae": 1.0049,
+        "uncertainty_cutoff": 0.2342
       }
     ]
   }

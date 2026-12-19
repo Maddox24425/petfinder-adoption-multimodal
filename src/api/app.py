@@ -32,13 +32,13 @@ PLOTS_DIR = REPO_ROOT / "outputs" / "plots"
 MAX_IMAGE_BYTES = int(os.getenv("MAX_IMAGE_MB", "10")) * 1024 * 1024
 
 FEATURED_PLOTS = [
-    ("ablation_and_progression.png", "Ablation Benchmark & Iteration Curve", "Benchmark"),
+    ("ablation_and_progression.png", "Ablation Benchmark & Test Progression", "Benchmark"),
     ("confusion_matrix_detailed.png", "Confusion Matrix & Per-Class F1", "Classification"),
-    ("roc_curves.png", "One-vs-Rest & CORAL Ordinal ROC Curves", "Ranking"),
+    ("roc_curves.png", "One-vs-Rest & Cumulative Ordinal ROC Curves", "Ranking"),
     ("mc_uncertainty_diagnostics.png", "MC Dropout Uncertainty & Calibration", "Uncertainty"),
     ("training_curves.png", "Two-Stage Fine-Tuning Learning Curves", "Training"),
     ("hyperband_trials.png", "KerasTuner Hyperband Trial Analysis", "Tuning"),
-    ("gradcam_gallery.png", "Held-Out Test Grad-CAM Gallery", "Explainability"),
+    ("gradcam_gallery.png", "Held-Out Test Ordinal Grad-CAM Gallery", "Explainability"),
 ]
 
 
@@ -98,11 +98,11 @@ async def lifespan(_app: FastAPI):
 app = FastAPI(
     title="PetFinder Multimodal Adoption Speed ML Microservice",
     description=(
-        "Production inference API combining Tabular preprocessing, EfficientNetV2S vision "
-        "(with Grad-CAM), and GloVe BiLSTM+Attention+TF-IDF text branches with monotonic CORAL "
-        "ordinal outputs and 40-pass vectorized Monte Carlo Dropout uncertainty."
+        "Production inference API combining Tabular + Name preprocessing, Multi-Photo CNN "
+        "(with deterministic ordinal Grad-CAM), and GloVe BiLSTM+Attention+Normalized TF-IDF "
+        "text branches with Heteroscedastic Monotonic CORAL and 40-pass vectorized MC Dropout."
     ),
-    version="2.0.0",
+    version="2.1.0",
     lifespan=lifespan,
 )
 
@@ -204,16 +204,23 @@ def get_model_info() -> ModelInfoResponse:
         target_mode=pred.target_mode if pred else str(state.ablation.get("winning_loss_mode", "coral")),
         mc_passes=pred.mc_passes if pred else 40,
         thresholds=[round(float(t), 4) for t in pred.rounder.thresholds] if pred else mm.get("thresholds", []),
-        entropy_threshold=round(pred.entropy_threshold, 4) if pred else 1.5977,
-        epistemic_mi_threshold=round(pred.epistemic_mi_threshold, 4) if pred else 0.01,
+        entropy_threshold=round(pred.entropy_threshold, 4) if pred else mm.get("calibration", {}).get("entropy_threshold", 1.5),
+        epistemic_mi_threshold=round(pred.epistemic_mi_threshold, 4) if pred else mm.get("calibration", {}).get("epistemic_mi_threshold", 0.01),
         ablation_table=state.ablation.get("table", []),
         selective_prediction={
-            "full_test_qwk": mm_test.get("qwk", 0.4066),
-            "confident_85_qwk": mm_test.get("confident_qwk", 0.4165),
-            "flagged_15_qwk": mm_test.get("flagged_qwk", 0.0109),
-            "confident_fraction": mm_test.get("confident_fraction", 0.8555),
-            "coral_mean_roc_auc": 0.686,
-            "ovr_macro_roc_auc": 0.627,
+            "full_test_qwk": mm_test.get("qwk"),
+            "full_test_mae": mm_test.get("mae"),
+            "confident_qwk": mm_test.get("confident_qwk"),
+            "flagged_qwk": mm_test.get("flagged_qwk"),
+            "confident_mae": mm_test.get("confident_mae"),
+            "flagged_mae": mm_test.get("flagged_mae"),
+            "confident_fraction": mm_test.get("confident_fraction"),
+            "coral_mean_roc_auc": mm_test.get("coral_mean_roc_auc"),
+            "ovr_macro_roc_auc": mm_test.get("ovr_macro_roc_auc"),
+            "primary_uncertainty_metric": mm.get("calibration", {}).get("primary_uncertainty_metric", "entropy"),
+            # Legacy keys for smooth UI compatibility
+            "confident_85_qwk": mm_test.get("confident_qwk"),
+            "flagged_15_qwk": mm_test.get("flagged_qwk"),
         },
         best_hyperparameters=state.ablation.get("best_hyperparameters", {}),
         plots=plots,
@@ -250,6 +257,7 @@ def clear_history() -> dict:
 @app.post("/api/predict", response_model=PredictionResponse, include_in_schema=False)
 async def predict(
     Type: int = Form(1, ge=1, le=2),
+    Name: str = Form(""),
     Age: float = Form(12, ge=0, le=300),
     Breed1: int = Form(307),
     Breed2: int = Form(0),
@@ -271,6 +279,7 @@ async def predict(
     Description: str = Form(""),
     include_gradcam: bool = Form(True),
     image: UploadFile | None = File(None),
+    extra_images: list[UploadFile] | None = File(None),
 ) -> PredictionResponse:
     if state.predictor is None:
         raise HTTPException(
@@ -284,12 +293,22 @@ async def predict(
     if image_bytes is not None:
         _validate_image_bytes(image_bytes)
 
+    extra_bytes_list: list[bytes] = []
+    if extra_images:
+        for up in extra_images[:2]:
+            raw = await up.read()
+            if raw:
+                _validate_image_bytes(raw)
+                extra_bytes_list.append(raw)
+
+    n_uploaded = (1 if image_bytes else 0) + len(extra_bytes_list)
     breed1_name = _lookup_name(state.lookups.get("breeds", []), Breed1, "Unknown")
     breed2_name = _lookup_name(state.lookups.get("breeds", []), Breed2, "None")
     state_name = _lookup_name(state.lookups.get("states", []), State, "Unknown")
 
     payload = {
         "Type": Type,
+        "Name": Name[:120],
         "Age": Age,
         "Breed1": Breed1,
         "Breed2": Breed2,
@@ -310,7 +329,7 @@ async def predict(
         "State": State,
         "StateName": state_name,
         "VideoAmt": VideoAmt,
-        "PhotoAmt": PhotoAmt if image_bytes else 0.0,
+        "PhotoAmt": max(PhotoAmt, float(n_uploaded)) if n_uploaded > 0 else 0.0,
         "Description": Description[:4000],
     }
 
@@ -320,6 +339,7 @@ async def predict(
             payload,
             image_bytes,
             include_gradcam,
+            extra_bytes_list,
         )
     except HTTPException:
         raise
@@ -334,8 +354,6 @@ async def predict(
     return PredictionResponse(**result)
 
 
-# Optional single-process dev convenience: if decoupled frontend/ exists locally,
-# serve it on / when running uvicorn directly without the Nginx container.
 if FRONTEND_DIR.exists() and os.getenv("SERVE_LOCAL_FRONTEND", "true").lower() == "true":
     if (FRONTEND_DIR / "css").exists():
         app.mount("/css", StaticFiles(directory=str(FRONTEND_DIR / "css")), name="frontend-css")

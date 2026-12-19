@@ -45,11 +45,13 @@ def main() -> None:
     model_path = Path(os.getenv("MODEL_PATH", "artifacts/multimodal_best.keras"))
     cal_path = Path(os.getenv("CALIBRATION_PATH", "artifacts/calibration.json"))
     lookup_path = Path(os.getenv("LOOKUP_PATH", "artifacts/lookups.json"))
+    lgbm_path = model_path.parent / "lgbm_blend.pkl"
 
     downloads = [
         (model_path, os.getenv("MODEL_DOWNLOAD_URL", "").strip(), os.getenv("MODEL_SHA256", "").strip() or None),
         (cal_path, os.getenv("CALIBRATION_DOWNLOAD_URL", "").strip(), None),
         (lookup_path, os.getenv("LOOKUPS_DOWNLOAD_URL", "").strip(), None),
+        (lgbm_path, os.getenv("LGBM_BLEND_DOWNLOAD_URL", "").strip(), None),
     ]
 
     for path, url, digest in downloads:

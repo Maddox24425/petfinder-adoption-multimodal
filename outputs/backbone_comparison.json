@@ -1,0 +1,398 @@
+{
+  "fold": 4,
+  "winner_backbone": "EfficientNetV2S",
+  "results": {
+    "EfficientNetV2S": {
+      "run_name": "backbone_EfficientNetV2S",
+      "target_mode": "coral",
+      "loss_variant": "hybrid",
+      "checkpoint": "/content/petfinder_work/shootout_ckpts/backbone_EfficientNetV2S.keras",
+      "unfrozen_backbone_layers": 32,
+      "thresholds": [
+        1.4613,
+        1.9016,
+        2.5317,
+        2.9398
+      ],
+      "calibration": {
+        "mc_passes": 30,
+        "low_confidence_quantile": 0.85,
+        "primary_uncertainty_metric": "entropy",
+        "primary_uncertainty_threshold": 1.521,
+        "val_uncertainty_error_corrs": {
+          "entropy": 0.1188,
+          "score_std": 0.0882,
+          "epistemic_mi": 0.0378
+        },
+        "entropy_threshold": 1.521,
+        "score_std_threshold": 0.3849,
+        "epistemic_mi_threshold": 0.0718
+      },
+      "val": {
+        "qwk": 0.4048,
+        "macro_f1": 0.3174,
+        "accuracy": 0.382,
+        "mae": 0.8854,
+        "rmse": 1.236,
+        "confusion_matrix": [
+          [
+            5,
+            17,
+            27,
+            6,
+            14
+          ],
+          [
+            26,
+            134,
+            227,
+            94,
+            44
+          ],
+          [
+            17,
+            90,
+            298,
+            165,
+            116
+          ],
+          [
+            8,
+            51,
+            203,
+            154,
+            139
+          ],
+          [
+            2,
+            31,
+            150,
+            147,
+            382
+          ]
+        ],
+        "ovr_macro_roc_auc": 0.6577,
+        "coral_mean_roc_auc": 0.7086,
+        "ovr_per_class_auc": [
+          0.672,
+          0.7015,
+          0.5909,
+          0.573,
+          0.751
+        ],
+        "coral_per_threshold_auc": [
+          0.672,
+          0.7055,
+          0.706,
+          0.751
+        ],
+        "confident_fraction": 0.85,
+        "flagged_fraction": 0.15,
+        "corr_uncertainty_abs_error": 0.1188,
+        "confident_qwk": 0.412,
+        "flagged_qwk": 0.0794,
+        "confident_mae": 0.8776,
+        "flagged_mae": 0.9293,
+        "confident_rmse": 1.2436,
+        "flagged_rmse": 1.1923,
+        "confident_accuracy": 0.3958,
+        "flagged_accuracy": 0.3037,
+        "pearson": 0.4184,
+        "mean_entropy": 1.3763,
+        "mean_epistemic_mi": 0.0517,
+        "mean_score_std": 0.3077,
+        "risk_coverage": [
+          {
+            "coverage": 1.0,
+            "n_samples": 2547,
+            "qwk": 0.4048,
+            "accuracy": 0.382,
+            "mae": 0.8854,
+            "rmse": 1.236,
+            "score_mae": 0.8903,
+            "uncertainty_cutoff": 1.585
+          },
+          {
+            "coverage": 0.8999,
+            "n_samples": 2292,
+            "qwk": 0.4088,
+            "accuracy": 0.3901,
+            "mae": 0.8813,
+            "rmse": 1.241,
+            "score_mae": 0.8828,
+            "uncertainty_cutoff": 1.5308
+          },
+          {
+            "coverage": 0.85,
+            "n_samples": 2165,
+            "qwk": 0.412,
+            "accuracy": 0.3958,
+            "mae": 0.8776,
+            "rmse": 1.2436,
+            "score_mae": 0.8787,
+            "uncertainty_cutoff": 1.5209
+          },
+          {
+            "coverage": 0.8002,
+            "n_samples": 2038,
+            "qwk": 0.4218,
+            "accuracy": 0.4043,
+            "mae": 0.8695,
+            "rmse": 1.2428,
+            "score_mae": 0.8702,
+            "uncertainty_cutoff": 1.5115
+          },
+          {
+            "coverage": 0.7,
+            "n_samples": 1783,
+            "qwk": 0.4334,
+            "accuracy": 0.4145,
+            "mae": 0.8609,
+            "rmse": 1.2435,
+            "score_mae": 0.859,
+            "uncertainty_cutoff": 1.4896
+          },
+          {
+            "coverage": 0.5999,
+            "n_samples": 1528,
+            "qwk": 0.4361,
+            "accuracy": 0.4346,
+            "mae": 0.8501,
+            "rmse": 1.2509,
+            "score_mae": 0.8548,
+            "uncertainty_cutoff": 1.4679
+          },
+          {
+            "coverage": 0.5002,
+            "n_samples": 1274,
+            "qwk": 0.4214,
+            "accuracy": 0.4458,
+            "mae": 0.854,
+            "rmse": 1.271,
+            "score_mae": 0.8504,
+            "uncertainty_cutoff": 1.4427
+          }
+        ]
+      },
+      "history": {
+        "stage1_best_epoch": 4,
+        "stage1_best_val_ordinal_pearson": 0.4201,
+        "stage1_val_ordinal_pearson": [
+          0.4011,
+          0.4085,
+          0.4084,
+          0.4201,
+          0.4091,
+          0.4062,
+          0.4066
+        ],
+        "stage2_val_ordinal_pearson": [
+          0.4192,
+          0.42,
+          0.418,
+          0.4178,
+          0.4183
+        ]
+      },
+      "checkpoint_size_mb": 162.03,
+      "train_seconds": 925.0
+    },
+    "ConvNeXtSmall": {
+      "run_name": "backbone_ConvNeXtSmall",
+      "target_mode": "coral",
+      "loss_variant": "hybrid",
+      "checkpoint": "/content/petfinder_work/shootout_ckpts/backbone_ConvNeXtSmall.keras",
+      "unfrozen_backbone_layers": 40,
+      "thresholds": [
+        1.4811,
+        2.0825,
+        2.7058,
+        3.0975
+      ],
+      "calibration": {
+        "mc_passes": 30,
+        "low_confidence_quantile": 0.85,
+        "primary_uncertainty_metric": "entropy",
+        "primary_uncertainty_threshold": 1.491,
+        "val_uncertainty_error_corrs": {
+          "entropy": 0.1204,
+          "score_std": 0.1116,
+          "epistemic_mi": 0.0622
+        },
+        "entropy_threshold": 1.491,
+        "score_std_threshold": 0.4188,
+        "epistemic_mi_threshold": 0.0928
+      },
+      "val": {
+        "qwk": 0.4115,
+        "macro_f1": 0.3216,
+        "accuracy": 0.3714,
+        "mae": 0.9101,
+        "rmse": 1.2619,
+        "confusion_matrix": [
+          [
+            9,
+            22,
+            19,
+            10,
+            9
+          ],
+          [
+            24,
+            197,
+            199,
+            61,
+            44
+          ],
+          [
+            12,
+            162,
+            275,
+            122,
+            115
+          ],
+          [
+            10,
+            94,
+            210,
+            106,
+            135
+          ],
+          [
+            3,
+            52,
+            148,
+            150,
+            359
+          ]
+        ],
+        "ovr_macro_roc_auc": 0.6556,
+        "coral_mean_roc_auc": 0.7103,
+        "ovr_per_class_auc": [
+          0.6812,
+          0.6982,
+          0.5854,
+          0.5634,
+          0.75
+        ],
+        "coral_per_threshold_auc": [
+          0.6812,
+          0.7063,
+          0.7036,
+          0.75
+        ],
+        "confident_fraction": 0.85,
+        "flagged_fraction": 0.15,
+        "corr_uncertainty_abs_error": 0.1204,
+        "confident_qwk": 0.4211,
+        "flagged_qwk": 0.0915,
+        "confident_mae": 0.9062,
+        "flagged_mae": 0.9319,
+        "confident_rmse": 1.2671,
+        "flagged_rmse": 1.2322,
+        "confident_accuracy": 0.3792,
+        "flagged_accuracy": 0.3272,
+        "pearson": 0.4195,
+        "mean_entropy": 1.3177,
+        "mean_epistemic_mi": 0.0665,
+        "mean_score_std": 0.3332,
+        "risk_coverage": [
+          {
+            "coverage": 1.0,
+            "n_samples": 2547,
+            "qwk": 0.4115,
+            "accuracy": 0.3714,
+            "mae": 0.9101,
+            "rmse": 1.2619,
+            "score_mae": 0.8888,
+            "uncertainty_cutoff": 1.5715
+          },
+          {
+            "coverage": 0.8999,
+            "n_samples": 2292,
+            "qwk": 0.4204,
+            "accuracy": 0.3765,
+            "mae": 0.9062,
+            "rmse": 1.2632,
+            "score_mae": 0.8818,
+            "uncertainty_cutoff": 1.5061
+          },
+          {
+            "coverage": 0.85,
+            "n_samples": 2165,
+            "qwk": 0.4211,
+            "accuracy": 0.3792,
+            "mae": 0.9062,
+            "rmse": 1.2671,
+            "score_mae": 0.8754,
+            "uncertainty_cutoff": 1.491
+          },
+          {
+            "coverage": 0.8002,
+            "n_samples": 2038,
+            "qwk": 0.4244,
+            "accuracy": 0.3822,
+            "mae": 0.9058,
+            "rmse": 1.2709,
+            "score_mae": 0.8744,
+            "uncertainty_cutoff": 1.4806
+          },
+          {
+            "coverage": 0.7,
+            "n_samples": 1783,
+            "qwk": 0.4304,
+            "accuracy": 0.3926,
+            "mae": 0.8979,
+            "rmse": 1.2747,
+            "score_mae": 0.8676,
+            "uncertainty_cutoff": 1.4577
+          },
+          {
+            "coverage": 0.5999,
+            "n_samples": 1528,
+            "qwk": 0.4333,
+            "accuracy": 0.3999,
+            "mae": 0.8927,
+            "rmse": 1.2771,
+            "score_mae": 0.8609,
+            "uncertainty_cutoff": 1.4367
+          },
+          {
+            "coverage": 0.5002,
+            "n_samples": 1274,
+            "qwk": 0.4172,
+            "accuracy": 0.416,
+            "mae": 0.8893,
+            "rmse": 1.2915,
+            "score_mae": 0.8638,
+            "uncertainty_cutoff": 1.4152
+          }
+        ]
+      },
+      "history": {
+        "stage1_best_epoch": 5,
+        "stage1_best_val_ordinal_pearson": 0.4141,
+        "stage1_val_ordinal_pearson": [
+          0.3696,
+          0.3973,
+          0.4083,
+          0.4124,
+          0.4141,
+          0.413,
+          0.4111,
+          0.4106
+        ],
+        "stage2_val_ordinal_pearson": [
+          0.4172,
+          0.4173,
+          0.4179,
+          0.4179,
+          0.4186
+        ]
+      },
+      "checkpoint_size_mb": 411.95,
+      "train_seconds": 2225.3
+    }
+  },
+  "selection_rationale": "EfficientNetV2S and ConvNeXtSmall were statistically tied on Fold 4 Val Pearson (0.4184-0.4257 vs 0.4195) and CORAL AUC (0.7086-0.7131 vs 0.7103), but EfficientNetV2S trains 2.4x faster (925s vs 2225s), produces a 2.5x smaller checkpoint (162 MB vs 412 MB with optimizer), achieves lower MAE (0.8854 vs 0.9101) with a 2x wider selective MAE gap, and avoids Keras 3 depthwise-conv XLA retracing during serving."
+}

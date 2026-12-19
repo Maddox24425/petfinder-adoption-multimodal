@@ -71,8 +71,8 @@ def test_lookups_samples_and_model_info(api_client):
     assert info.status_code == 200
     ibody = info.json()
     assert ibody["backbone"] == "EfficientNetV2S"
-    assert len(ibody["ablation_table"]) == 5
-    assert len(ibody["plots"]) >= 5
+    assert len(ibody["ablation_table"]) >= 5
+    assert len(ibody["plots"]) == 7
 
     plot_res = api_client.get(ibody["plots"][0]["url"])
     assert plot_res.status_code == 200
@@ -103,6 +103,18 @@ def test_predict_with_real_sample_gradcam_and_history(api_client):
     assert body["gradcam_overlay_base64"] is not None
     assert body["gradcam_heatmap_base64"] is not None
     assert abs(sum(body["class_probabilities"].values()) - 1.0) < 0.02
+
+    # Photo uploaded with Grad-CAM disabled should keep has_image=True and omit heatmap
+    form_no_cam = {k: str(v) for k, v in sample["payload"].items()}
+    form_no_cam["include_gradcam"] = "false"
+    res_no_cam = api_client.post(
+        "/api/v1/predict",
+        data=form_no_cam,
+        files={"image": ("sample.jpg", img_bytes, "image/jpeg")},
+    )
+    assert res_no_cam.status_code == 200
+    assert res_no_cam.json()["has_image"] is True
+    assert res_no_cam.json()["gradcam_overlay_base64"] is None
 
     # Missing-image gating + punctuation-only description
     res_no_img = api_client.post(

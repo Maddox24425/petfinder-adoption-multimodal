@@ -15,6 +15,8 @@ splits:
   train_ratio: 0.70
   val_ratio: 0.15
   test_ratio: 0.15
+  dev_folds: 5
+  default_val_fold: 4
   group_col: RescuerID
   target_col: AdoptionSpeed
 
@@ -46,38 +48,42 @@ features:
 
 vision:
   backbone: EfficientNetV2S
-  image_size: 224
-  jpeg_quality: 90
+  image_size: 288
+  max_photos: 3
+  jpeg_quality: 88
   projection_dim: 160
 
 text:
   max_tokens: 10000
-  tfidf_tokens: 3000
-  sequence_length: 128
-  embedding_dim: 100
+  tfidf_tokens: 4000
+  sequence_length: 144
+  embedding_dim: 300
   lstm_units: 64
 
 tfrecords:
-  train_shards: 8
-  val_shards: 2
+  shards_per_fold: 2
   test_shards: 2
 
 training:
-  batch_size: 64
+  batch_size: 32
   stage1_epochs: 10
-  stage2_epochs: 6
+  stage2_epochs: 5
   stage1_lr: 0.0008
   stage2_lr: 0.00003
-  unfreeze_top_layers: 60
-  weight_decay: 0.0004
+  unfreeze_top_layers: 40
+  weight_decay: 0.001
   clipnorm: 1.0
   dropout_rate: 0.35
-  mc_dropout_rate: 0.35
+  mc_dropout_rate: 0.30
   tabular_units: 160
   fusion_units: 160
-  early_stopping_patience: 4
+  early_stopping_patience: 3
+  heteroscedastic_coral: true
+  huber_weight: 0.25
+  qwk_weight: 0.15
+  tier0_bce_weight: 1.4
 
 inference:
   mc_passes: 40
   low_confidence_quantile: 0.85
-  gradcam_layer: top_activation
+  gradcam_layer: primary_conv_features

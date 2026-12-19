@@ -27,11 +27,23 @@ def push_to_drive(drive_dir: Path = DEFAULT_DRIVE_DIR, cfg: dict | None = None) 
 
     shutil.copy2(resolve_path(cfg["paths"]["splits_path"]), drive_dir / "petfinder_splits.parquet")
 
-    lgb_path = resolve_path(cfg["paths"]["outputs_dir"]) / "lightgbm_baseline.json"
-    if lgb_path.exists():
-        shutil.copy2(lgb_path, drive_dir / "lightgbm_baseline.json")
+    outputs_dir = resolve_path(cfg["paths"]["outputs_dir"])
+    for fname in ("lightgbm_baseline.json", "lgbm_oof_and_test.npz", "split_summary.json"):
+        src_file = outputs_dir / fname
+        if src_file.exists():
+            shutil.copy2(src_file, drive_dir / fname)
 
+    artifacts_dir = resolve_path(cfg["paths"]["artifacts_dir"])
     (drive_dir / "artifacts").mkdir(exist_ok=True)
+    for fname in ("lookups.json", "lgbm_blend.pkl"):
+        src_file = artifacts_dir / fname
+        if src_file.exists():
+            shutil.copy2(src_file, drive_dir / "artifacts" / fname)
+
+    nb_v2 = REPO_ROOT / "notebooks" / "colab_train_v2.ipynb"
+    if nb_v2.exists():
+        shutil.copy2(nb_v2, drive_dir / "colab_train_v2.ipynb")
+
     (drive_dir / "outputs").mkdir(exist_ok=True)
     return {
         "drive_dir": str(drive_dir),
@@ -47,7 +59,7 @@ def pull_from_drive(drive_dir: Path = DEFAULT_DRIVE_DIR, cfg: dict | None = None
     local_outputs.mkdir(parents=True, exist_ok=True)
 
     pulled: list[str] = []
-    for name in ("multimodal_best.keras", "calibration.json", "lookups.json"):
+    for name in ("multimodal_best.keras", "calibration.json", "lookups.json", "lgbm_blend.pkl"):
         src = drive_dir / "artifacts" / name
         if src.exists():
             shutil.copy2(src, local_artifacts / name)
@@ -63,6 +75,11 @@ def pull_from_drive(drive_dir: Path = DEFAULT_DRIVE_DIR, cfg: dict | None = None
                 shutil.copy2(item, dst)
                 pulled.append(f"outputs/{rel.as_posix()}")
 
+    nb_v2 = drive_dir / "colab_train_v2.ipynb"
+    if nb_v2.exists():
+        shutil.copy2(nb_v2, REPO_ROOT / "notebooks" / "colab_train_v2.ipynb")
+        pulled.append("notebooks/colab_train_v2.ipynb")
+
     return {"pulled": pulled}
 
 
@@ -73,7 +90,10 @@ def push_code(drive_dir: Path = DEFAULT_DRIVE_DIR) -> dict:
         if dst.exists():
             shutil.rmtree(dst)
         shutil.copytree(src_path, dst, ignore=_ignore_junk)
-    return {"drive_dir": str(drive_dir), "synced": ["src", "configs"]}
+    nb_v2 = REPO_ROOT / "notebooks" / "colab_train_v2.ipynb"
+    if nb_v2.exists():
+        shutil.copy2(nb_v2, drive_dir / "colab_train_v2.ipynb")
+    return {"drive_dir": str(drive_dir), "synced": ["src", "configs", "colab_train_v2.ipynb"]}
 
 
 if __name__ == "__main__":

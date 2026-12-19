@@ -8,6 +8,7 @@
     "image_filename": "fast-dog.jpg",
     "payload": {
       "Type": 1,
+      "Name": "Tennis",
       "Age": 10,
       "Breed1": 109,
       "Breed2": 0,
@@ -38,6 +39,7 @@
     "image_filename": "slow-dog.jpg",
     "payload": {
       "Type": 1,
+      "Name": "Pony",
       "Age": 24,
       "Breed1": 307,
       "Breed2": 0,
@@ -68,6 +70,7 @@
     "image_filename": "cat-profile.jpg",
     "payload": {
       "Type": 2,
+      "Name": "Spot",
       "Age": 2,
       "Breed1": 241,
       "Breed2": 241,
@@ -98,6 +101,7 @@
     "image_filename": "flagged-review.jpg",
     "payload": {
       "Type": 1,
+      "Name": "HaPPy",
       "Age": 1,
       "Breed1": 307,
       "Breed2": 0,

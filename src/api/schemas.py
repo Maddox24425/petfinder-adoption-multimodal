@@ -16,6 +16,8 @@ class HealthResponse(BaseModel):
 
 class UncertaintyMetrics(BaseModel):
     mc_passes: int
+    primary_metric: str = "entropy"
+    primary_threshold: float | None = None
     predictive_entropy: float
     epistemic_mi: float
     score_std: float
@@ -34,6 +36,8 @@ class PredictionResponse(BaseModel):
     class_probabilities: dict[str, float]
     uncertainty: UncertaintyMetrics
     has_image: bool
+    photos_used: int = 0
+    gradcam_direction: str | None = None
     gradcam_overlay_base64: str | None = None
     gradcam_heatmap_base64: str | None = None
     latency_ms: float

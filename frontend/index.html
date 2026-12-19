@@ -92,7 +92,11 @@
                   </select>
                 </label>
               </div>
-              <div class="grid-2">
+              <div class="grid-3">
+                <label>
+                  Pet Name (Optional)
+                  <input type="text" name="Name" id="nameInput" maxlength="100" placeholder="e.g., Milo or leave blank" />
+                </label>
                 <label>
                   Primary Breed
                   <select name="Breed1" id="breed1Select"></select>
@@ -116,8 +120,22 @@
                   <select name="Color2" id="color2Select"></select>
                 </label>
                 <label>
+                  Tertiary Color
+                  <select name="Color3" id="color3Select"></select>
+                </label>
+              </div>
+              <div class="grid-3">
+                <label>
                   State
                   <select name="State" id="stateSelect"></select>
+                </label>
+                <label>
+                  Videos Listed
+                  <input type="number" name="VideoAmt" value="0" min="0" max="20" />
+                </label>
+                <label>
+                  Photos Listed
+                  <input type="number" name="PhotoAmt" value="1" min="0" max="50" />
                 </label>
               </div>
               <div class="grid-3">
@@ -177,7 +195,7 @@
 
             <fieldset class="form-section">
               <legend>Listing Details &amp; Shelter Description</legend>
-              <div class="grid-3">
+              <div class="grid-2">
                 <label>
                   Adoption Fee (MYR)
                   <input type="number" name="Fee" value="0" min="0" max="10000" />
@@ -185,10 +203,6 @@
                 <label>
                   Quantity
                   <input type="number" name="Quantity" value="1" min="1" max="50" />
-                </label>
-                <label>
-                  Photos Listed
-                  <input type="number" name="PhotoAmt" value="1" min="0" max="50" />
                 </label>
               </div>
               <label class="full-width">
@@ -201,10 +215,10 @@
             </fieldset>
 
             <div class="upload-box" id="dropZone">
-              <input type="file" name="image" id="imageInput" accept="image/*" />
+              <input type="file" name="image" id="imageInput" accept="image/*" multiple />
               <div id="uploadPrompt" class="upload-prompt">
-                <strong>Pet Photo (Optional)</strong>
-                <span>Drag &amp; drop a JPEG/PNG here or click to browse. Leave blank to test <code>has_image = 0</code> vision masking.</span>
+                <strong>Pet Photos (Optional, up to 3)</strong>
+                <span>Drag &amp; drop 1–3 JPEGs/PNGs here or click to browse. Leave blank to test <code>has_image = 0</code> vision masking.</span>
               </div>
               <div id="previewWrap" class="preview-wrap hidden">
                 <img id="previewImg" alt="Selected pet preview" />
@@ -344,8 +358,8 @@
               </div>
 
               <div class="no-image-box hidden" id="noImageMsg">
-                <strong>Vision Branch Masked (<code>has_image = 0</code>)</strong>
-                <p class="muted small">No photo was provided (or Grad-CAM was unchecked). The CNN projection was zero-gated cleanly while Tabular + Text branches produced the ordinal prediction.</p>
+                <strong id="noImageTitle">Vision Branch Masked (<code>has_image = 0</code>)</strong>
+                <p class="muted small" id="noImageDesc">No photo was provided. The CNN projection was zero-gated cleanly while Tabular + Text branches produced the ordinal prediction.</p>
               </div>
             </div>
           </div>
@@ -367,14 +381,14 @@
           <span class="muted small">+13.5% relative over LightGBM ref</span>
         </div>
         <div class="card kpi-card">
-          <span class="eyebrow">Selective Prediction (85%)</span>
-          <strong class="kpi-value" id="kpiSelective">0.4165 vs 0.0109</strong>
-          <span class="muted small">Confident 85% vs Flagged 15% QWK</span>
+          <span class="eyebrow">Selective Prediction</span>
+          <strong class="kpi-value" id="kpiSelective">—</strong>
+          <span class="muted small" id="kpiSelectiveSub">Confident vs Flagged Test metrics</span>
         </div>
         <div class="card kpi-card">
-          <span class="eyebrow">CORAL Cumulative ROC AUC</span>
-          <strong class="kpi-value" id="kpiRocAuc">0.686</strong>
-          <span class="muted small">Mean across y ≥ 1..4 (OvR Macro 0.627)</span>
+          <span class="eyebrow">Ordinal ROC AUC</span>
+          <strong class="kpi-value" id="kpiRocAuc">—</strong>
+          <span class="muted small" id="kpiRocSub">Cumulative mean across y ≥ 1..4</span>
         </div>
       </div>
 

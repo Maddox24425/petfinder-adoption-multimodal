@@ -1,193 +1,409 @@
 {
   "backbone": "EfficientNetV2S",
-  "best_val_ordinal_pearson": 0.4361,
+  "target_mode": "coral",
+  "loss_variant": "hybrid",
+  "best_val_ordinal_pearson": 0.4284,
   "best_hyperparameters": {
     "tabular_units": 128,
     "vision_proj_dim": 160,
-    "fusion_units": 128,
-    "dropout_rate": 0.45,
-    "mc_dropout_rate": 0.4,
-    "learning_rate": 0.00125644631412754,
+    "fusion_units": 256,
+    "dropout_rate": 0.35,
+    "mc_dropout_rate": 0.35000000000000003,
+    "learning_rate": 0.0006059784029141676,
     "unfreeze_top_layers": 0,
-    "tuner/epochs": 5,
-    "tuner/initial_epoch": 2,
+    "tuner/epochs": 6,
+    "tuner/initial_epoch": 3,
     "tuner/bracket": 1,
     "tuner/round": 1,
-    "tuner/trial_id": "0001"
+    "tuner/trial_id": "0012"
   },
-  "total_trials": 10,
+  "total_trials": 21,
   "trials": [
     {
-      "trial_id": "0005",
-      "score": 0.4361,
+      "trial_id": "0000",
+      "score": 0.4053,
+      "hp": {
+        "tabular_units": 160,
+        "vision_proj_dim": 128,
+        "fusion_units": 160,
+        "dropout_rate": 0.3,
+        "mc_dropout_rate": 0.4,
+        "learning_rate": 0.0005848041694979146,
+        "unfreeze_top_layers": 25,
+        "tuner/epochs": 2,
+        "tuner/initial_epoch": 0,
+        "tuner/bracket": 2,
+        "tuner/round": 0,
+        "effective_learning_rate": 0.00014620104237447865
+      }
+    },
+    {
+      "trial_id": "0001",
+      "score": 0.4145,
       "hp": {
         "tabular_units": 128,
         "vision_proj_dim": 160,
         "fusion_units": 128,
         "dropout_rate": 0.45,
-        "mc_dropout_rate": 0.4,
-        "learning_rate": 0.00125644631412754,
+        "mc_dropout_rate": 0.35000000000000003,
+        "learning_rate": 0.0016977732473594676,
         "unfreeze_top_layers": 0,
-        "tuner/epochs": 5,
-        "tuner/initial_epoch": 2,
-        "tuner/bracket": 1,
-        "tuner/round": 1,
-        "tuner/trial_id": "0001"
-      }
-    },
-    {
-      "trial_id": "0009",
-      "score": 0.3958,
-      "hp": {
-        "tabular_units": 128,
-        "vision_proj_dim": 160,
-        "fusion_units": 256,
-        "dropout_rate": 0.35,
-        "mc_dropout_rate": 0.4,
-        "learning_rate": 0.0006363389586146312,
-        "unfreeze_top_layers": 0,
-        "tuner/epochs": 5,
+        "tuner/epochs": 2,
         "tuner/initial_epoch": 0,
-        "tuner/bracket": 0,
-        "tuner/round": 0
+        "tuner/bracket": 2,
+        "tuner/round": 0,
+        "effective_learning_rate": 0.0016977732473594676
       }
     },
     {
-      "trial_id": "0006",
-      "score": 0.3875,
+      "trial_id": "0002",
+      "score": 0.3895,
       "hp": {
         "tabular_units": 224,
         "vision_proj_dim": 128,
         "fusion_units": 160,
         "dropout_rate": 0.3,
-        "mc_dropout_rate": 0.3,
-        "learning_rate": 0.000743181351703205,
-        "unfreeze_top_layers": 40,
-        "tuner/epochs": 5,
-        "tuner/initial_epoch": 2,
-        "tuner/bracket": 1,
-        "tuner/round": 1,
-        "tuner/trial_id": "0002"
-      }
-    },
-    {
-      "trial_id": "0001",
-      "score": 0.3833,
-      "hp": {
-        "tabular_units": 128,
-        "vision_proj_dim": 160,
-        "fusion_units": 128,
-        "dropout_rate": 0.45,
-        "mc_dropout_rate": 0.4,
-        "learning_rate": 0.00125644631412754,
-        "unfreeze_top_layers": 0,
+        "mc_dropout_rate": 0.25,
+        "learning_rate": 0.0007665381522727605,
+        "unfreeze_top_layers": 50,
         "tuner/epochs": 2,
         "tuner/initial_epoch": 0,
-        "tuner/bracket": 1,
-        "tuner/round": 0
+        "tuner/bracket": 2,
+        "tuner/round": 0,
+        "effective_learning_rate": 0.00019163453806819012
       }
     },
     {
-      "trial_id": "0008",
-      "score": 0.3776,
+      "trial_id": "0003",
+      "score": 0.3864,
+      "hp": {
+        "tabular_units": 160,
+        "vision_proj_dim": 160,
+        "fusion_units": 160,
+        "dropout_rate": 0.25,
+        "mc_dropout_rate": 0.2,
+        "learning_rate": 0.0012251486157252287,
+        "unfreeze_top_layers": 50,
+        "tuner/epochs": 2,
+        "tuner/initial_epoch": 0,
+        "tuner/bracket": 2,
+        "tuner/round": 0,
+        "effective_learning_rate": 0.0003062871539313072
+      }
+    },
+    {
+      "trial_id": "0004",
+      "score": 0.3926,
       "hp": {
         "tabular_units": 224,
         "vision_proj_dim": 128,
-        "fusion_units": 256,
-        "dropout_rate": 0.25,
-        "mc_dropout_rate": 0.3,
-        "learning_rate": 0.0004427706557329675,
-        "unfreeze_top_layers": 0,
-        "tuner/epochs": 5,
+        "fusion_units": 128,
+        "dropout_rate": 0.3,
+        "mc_dropout_rate": 0.4,
+        "learning_rate": 0.0007056291306189978,
+        "unfreeze_top_layers": 25,
+        "tuner/epochs": 2,
         "tuner/initial_epoch": 0,
-        "tuner/bracket": 0,
-        "tuner/round": 0
+        "tuner/bracket": 2,
+        "tuner/round": 0,
+        "effective_learning_rate": 0.00017640728265474944
       }
     },
     {
-      "trial_id": "0007",
-      "score": 0.3462,
+      "trial_id": "0005",
+      "score": 0.4027,
       "hp": {
         "tabular_units": 224,
         "vision_proj_dim": 224,
         "fusion_units": 128,
         "dropout_rate": 0.3,
-        "mc_dropout_rate": 0.35,
-        "learning_rate": 0.00047951016642080546,
-        "unfreeze_top_layers": 20,
-        "tuner/epochs": 5,
-        "tuner/initial_epoch": 0,
-        "tuner/bracket": 0,
-        "tuner/round": 0
-      }
-    },
-    {
-      "trial_id": "0002",
-      "score": 0.3419,
-      "hp": {
-        "tabular_units": 224,
-        "vision_proj_dim": 128,
-        "fusion_units": 160,
-        "dropout_rate": 0.3,
-        "mc_dropout_rate": 0.3,
-        "learning_rate": 0.000743181351703205,
-        "unfreeze_top_layers": 40,
+        "mc_dropout_rate": 0.30000000000000004,
+        "learning_rate": 0.0003947824000985275,
+        "unfreeze_top_layers": 25,
         "tuner/epochs": 2,
         "tuner/initial_epoch": 0,
-        "tuner/bracket": 1,
-        "tuner/round": 0
+        "tuner/bracket": 2,
+        "tuner/round": 0,
+        "effective_learning_rate": 9.869560002463187e-05
       }
     },
     {
-      "trial_id": "0000",
-      "score": 0.3277,
+      "trial_id": "0006",
+      "score": 0.4174,
+      "hp": {
+        "tabular_units": 128,
+        "vision_proj_dim": 160,
+        "fusion_units": 128,
+        "dropout_rate": 0.45,
+        "mc_dropout_rate": 0.35000000000000003,
+        "learning_rate": 0.0016977732473594676,
+        "unfreeze_top_layers": 0,
+        "tuner/epochs": 3,
+        "tuner/initial_epoch": 2,
+        "tuner/bracket": 2,
+        "tuner/round": 1,
+        "tuner/trial_id": "0001",
+        "effective_learning_rate": 0.0016977732473594676
+      }
+    },
+    {
+      "trial_id": "0007",
+      "score": 0.4073,
       "hp": {
         "tabular_units": 160,
         "vision_proj_dim": 128,
         "fusion_units": 160,
         "dropout_rate": 0.3,
-        "mc_dropout_rate": 0.45,
-        "learning_rate": 0.000621567496117457,
-        "unfreeze_top_layers": 20,
-        "tuner/epochs": 2,
-        "tuner/initial_epoch": 0,
-        "tuner/bracket": 1,
-        "tuner/round": 0
+        "mc_dropout_rate": 0.4,
+        "learning_rate": 0.0005848041694979146,
+        "unfreeze_top_layers": 25,
+        "tuner/epochs": 3,
+        "tuner/initial_epoch": 2,
+        "tuner/bracket": 2,
+        "tuner/round": 1,
+        "tuner/trial_id": "0000",
+        "effective_learning_rate": 0.00014620104237447865
       }
     },
     {
-      "trial_id": "0003",
-      "score": 0.3265,
+      "trial_id": "0008",
+      "score": 0.405,
+      "hp": {
+        "tabular_units": 224,
+        "vision_proj_dim": 224,
+        "fusion_units": 128,
+        "dropout_rate": 0.3,
+        "mc_dropout_rate": 0.30000000000000004,
+        "learning_rate": 0.0003947824000985275,
+        "unfreeze_top_layers": 25,
+        "tuner/epochs": 3,
+        "tuner/initial_epoch": 2,
+        "tuner/bracket": 2,
+        "tuner/round": 1,
+        "tuner/trial_id": "0005",
+        "effective_learning_rate": 9.869560002463187e-05
+      }
+    },
+    {
+      "trial_id": "0009",
+      "score": 0.4224,
+      "hp": {
+        "tabular_units": 128,
+        "vision_proj_dim": 160,
+        "fusion_units": 128,
+        "dropout_rate": 0.45,
+        "mc_dropout_rate": 0.35000000000000003,
+        "learning_rate": 0.0016977732473594676,
+        "unfreeze_top_layers": 0,
+        "tuner/epochs": 6,
+        "tuner/initial_epoch": 3,
+        "tuner/bracket": 2,
+        "tuner/round": 2,
+        "tuner/trial_id": "0006",
+        "effective_learning_rate": 0.0016977732473594676
+      }
+    },
+    {
+      "trial_id": "0010",
+      "score": 0.4165,
+      "hp": {
+        "tabular_units": 160,
+        "vision_proj_dim": 128,
+        "fusion_units": 160,
+        "dropout_rate": 0.3,
+        "mc_dropout_rate": 0.4,
+        "learning_rate": 0.0005848041694979146,
+        "unfreeze_top_layers": 25,
+        "tuner/epochs": 6,
+        "tuner/initial_epoch": 3,
+        "tuner/bracket": 2,
+        "tuner/round": 2,
+        "tuner/trial_id": "0007",
+        "effective_learning_rate": 0.00014620104237447865
+      }
+    },
+    {
+      "trial_id": "0011",
+      "score": 0.4037,
+      "hp": {
+        "tabular_units": 224,
+        "vision_proj_dim": 128,
+        "fusion_units": 256,
+        "dropout_rate": 0.25,
+        "mc_dropout_rate": 0.25,
+        "learning_rate": 0.0003498908312454309,
+        "unfreeze_top_layers": 0,
+        "tuner/epochs": 3,
+        "tuner/initial_epoch": 0,
+        "tuner/bracket": 1,
+        "tuner/round": 0,
+        "effective_learning_rate": 0.0003498908312454309
+      }
+    },
+    {
+      "trial_id": "0012",
+      "score": 0.4015,
+      "hp": {
+        "tabular_units": 128,
+        "vision_proj_dim": 160,
+        "fusion_units": 256,
+        "dropout_rate": 0.35,
+        "mc_dropout_rate": 0.35000000000000003,
+        "learning_rate": 0.0006059784029141676,
+        "unfreeze_top_layers": 0,
+        "tuner/epochs": 3,
+        "tuner/initial_epoch": 0,
+        "tuner/bracket": 1,
+        "tuner/round": 0,
+        "effective_learning_rate": 0.0006059784029141676
+      }
+    },
+    {
+      "trial_id": "0013",
+      "score": 0.3987,
       "hp": {
         "tabular_units": 160,
         "vision_proj_dim": 160,
-        "fusion_units": 160,
-        "dropout_rate": 0.25,
-        "mc_dropout_rate": 0.25,
-        "learning_rate": 0.0010129274923393293,
-        "unfreeze_top_layers": 40,
-        "tuner/epochs": 2,
+        "fusion_units": 128,
+        "dropout_rate": 0.35,
+        "mc_dropout_rate": 0.2,
+        "learning_rate": 0.0019220700276561468,
+        "unfreeze_top_layers": 50,
+        "tuner/epochs": 3,
         "tuner/initial_epoch": 0,
         "tuner/bracket": 1,
-        "tuner/round": 0
+        "tuner/round": 0,
+        "effective_learning_rate": 0.0004805175069140367
       }
     },
     {
-      "trial_id": "0004",
-      "score": 0.3031,
+      "trial_id": "0014",
+      "score": 0.3967,
+      "hp": {
+        "tabular_units": 224,
+        "vision_proj_dim": 224,
+        "fusion_units": 128,
+        "dropout_rate": 0.25,
+        "mc_dropout_rate": 0.25,
+        "learning_rate": 0.001765500529389094,
+        "unfreeze_top_layers": 50,
+        "tuner/epochs": 3,
+        "tuner/initial_epoch": 0,
+        "tuner/bracket": 1,
+        "tuner/round": 0,
+        "effective_learning_rate": 0.0004413751323472735
+      }
+    },
+    {
+      "trial_id": "0015",
+      "score": 0.4117,
       "hp": {
         "tabular_units": 224,
         "vision_proj_dim": 128,
-        "fusion_units": 128,
-        "dropout_rate": 0.3,
-        "mc_dropout_rate": 0.45,
-        "learning_rate": 0.0007036398409495639,
-        "unfreeze_top_layers": 20,
-        "tuner/epochs": 2,
-        "tuner/initial_epoch": 0,
+        "fusion_units": 256,
+        "dropout_rate": 0.25,
+        "mc_dropout_rate": 0.25,
+        "learning_rate": 0.0003498908312454309,
+        "unfreeze_top_layers": 0,
+        "tuner/epochs": 6,
+        "tuner/initial_epoch": 3,
         "tuner/bracket": 1,
-        "tuner/round": 0
+        "tuner/round": 1,
+        "tuner/trial_id": "0011",
+        "effective_learning_rate": 0.0003498908312454309
+      }
+    },
+    {
+      "trial_id": "0016",
+      "score": 0.4284,
+      "hp": {
+        "tabular_units": 128,
+        "vision_proj_dim": 160,
+        "fusion_units": 256,
+        "dropout_rate": 0.35,
+        "mc_dropout_rate": 0.35000000000000003,
+        "learning_rate": 0.0006059784029141676,
+        "unfreeze_top_layers": 0,
+        "tuner/epochs": 6,
+        "tuner/initial_epoch": 3,
+        "tuner/bracket": 1,
+        "tuner/round": 1,
+        "tuner/trial_id": "0012",
+        "effective_learning_rate": 0.0006059784029141676
+      }
+    },
+    {
+      "trial_id": "0017",
+      "score": 0.4005,
+      "hp": {
+        "tabular_units": 160,
+        "vision_proj_dim": 128,
+        "fusion_units": 128,
+        "dropout_rate": 0.45,
+        "mc_dropout_rate": 0.4,
+        "learning_rate": 0.00047309051386739277,
+        "unfreeze_top_layers": 50,
+        "tuner/epochs": 6,
+        "tuner/initial_epoch": 0,
+        "tuner/bracket": 0,
+        "tuner/round": 0,
+        "effective_learning_rate": 0.00011827262846684819
+      }
+    },
+    {
+      "trial_id": "0018",
+      "score": 0.4128,
+      "hp": {
+        "tabular_units": 224,
+        "vision_proj_dim": 160,
+        "fusion_units": 128,
+        "dropout_rate": 0.35,
+        "mc_dropout_rate": 0.2,
+        "learning_rate": 0.0018565938962973622,
+        "unfreeze_top_layers": 50,
+        "tuner/epochs": 6,
+        "tuner/initial_epoch": 0,
+        "tuner/bracket": 0,
+        "tuner/round": 0,
+        "effective_learning_rate": 0.00046414847407434055
+      }
+    },
+    {
+      "trial_id": "0019",
+      "score": 0.4001,
+      "hp": {
+        "tabular_units": 160,
+        "vision_proj_dim": 128,
+        "fusion_units": 256,
+        "dropout_rate": 0.35,
+        "mc_dropout_rate": 0.30000000000000004,
+        "learning_rate": 0.0005457717648574387,
+        "unfreeze_top_layers": 25,
+        "tuner/epochs": 6,
+        "tuner/initial_epoch": 0,
+        "tuner/bracket": 0,
+        "tuner/round": 0,
+        "effective_learning_rate": 0.00013644294121435967
+      }
+    },
+    {
+      "trial_id": "0020",
+      "score": 0.4187,
+      "hp": {
+        "tabular_units": 160,
+        "vision_proj_dim": 160,
+        "fusion_units": 256,
+        "dropout_rate": 0.35,
+        "mc_dropout_rate": 0.2,
+        "learning_rate": 0.0004330072239642889,
+        "unfreeze_top_layers": 0,
+        "tuner/epochs": 6,
+        "tuner/initial_epoch": 0,
+        "tuner/bracket": 0,
+        "tuner/round": 0,
+        "effective_learning_rate": 0.0004330072239642889
       }
     }
-  ]
+  ],
+  "elapsed_seconds": 5263.3
 }
